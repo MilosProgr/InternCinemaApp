@@ -22,7 +22,38 @@ namespace CinemaApp.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("CinemaApp.Models.Entities.Genre", b =>
+            modelBuilder.Entity("CinemaApp.Application.DTO.AuthDTO.PasswordManagement.PasswordResetToken", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsUsed")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("PasswordResetTokens");
+                });
+
+            modelBuilder.Entity("CinemaApp.Domain.Entities.Genre", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -42,7 +73,7 @@ namespace CinemaApp.Migrations
                     b.ToTable("Genres");
                 });
 
-            modelBuilder.Entity("CinemaApp.Models.Entities.Movie", b =>
+            modelBuilder.Entity("CinemaApp.Domain.Entities.Movie", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -75,7 +106,7 @@ namespace CinemaApp.Migrations
                     b.ToTable("Movies");
                 });
 
-            modelBuilder.Entity("CinemaApp.Models.Entities.MovieScreening", b =>
+            modelBuilder.Entity("CinemaApp.Domain.Entities.MovieScreening", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -102,7 +133,7 @@ namespace CinemaApp.Migrations
                     b.ToTable("MovieScreenings");
                 });
 
-            modelBuilder.Entity("CinemaApp.Models.Entities.Rating", b =>
+            modelBuilder.Entity("CinemaApp.Domain.Entities.Rating", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -131,7 +162,7 @@ namespace CinemaApp.Migrations
                     b.ToTable("Ratings");
                 });
 
-            modelBuilder.Entity("CinemaApp.Models.Entities.Reservation", b =>
+            modelBuilder.Entity("CinemaApp.Domain.Entities.Reservation", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -173,7 +204,7 @@ namespace CinemaApp.Migrations
                     b.ToTable("Reservations");
                 });
 
-            modelBuilder.Entity("CinemaApp.Models.Entities.ReservationSeat", b =>
+            modelBuilder.Entity("CinemaApp.Domain.Entities.ReservationSeat", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -195,7 +226,7 @@ namespace CinemaApp.Migrations
                     b.ToTable("ReservationSeats");
                 });
 
-            modelBuilder.Entity("CinemaApp.Models.Entities.Seat", b =>
+            modelBuilder.Entity("CinemaApp.Domain.Entities.Seat", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -215,7 +246,7 @@ namespace CinemaApp.Migrations
                     b.ToTable("Seats");
                 });
 
-            modelBuilder.Entity("CinemaApp.Models.Entities.User", b =>
+            modelBuilder.Entity("CinemaApp.Domain.Entities.User", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -266,9 +297,20 @@ namespace CinemaApp.Migrations
                     b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("CinemaApp.Models.Entities.Movie", b =>
+            modelBuilder.Entity("CinemaApp.Application.DTO.AuthDTO.PasswordManagement.PasswordResetToken", b =>
                 {
-                    b.HasOne("CinemaApp.Models.Entities.Genre", "Genre")
+                    b.HasOne("CinemaApp.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("CinemaApp.Domain.Entities.Movie", b =>
+                {
+                    b.HasOne("CinemaApp.Domain.Entities.Genre", "Genre")
                         .WithMany("Movies")
                         .HasForeignKey("GenreId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -277,9 +319,9 @@ namespace CinemaApp.Migrations
                     b.Navigation("Genre");
                 });
 
-            modelBuilder.Entity("CinemaApp.Models.Entities.MovieScreening", b =>
+            modelBuilder.Entity("CinemaApp.Domain.Entities.MovieScreening", b =>
                 {
-                    b.HasOne("CinemaApp.Models.Entities.Movie", "Movie")
+                    b.HasOne("CinemaApp.Domain.Entities.Movie", "Movie")
                         .WithMany("Screenings")
                         .HasForeignKey("MovieId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -288,15 +330,15 @@ namespace CinemaApp.Migrations
                     b.Navigation("Movie");
                 });
 
-            modelBuilder.Entity("CinemaApp.Models.Entities.Rating", b =>
+            modelBuilder.Entity("CinemaApp.Domain.Entities.Rating", b =>
                 {
-                    b.HasOne("CinemaApp.Models.Entities.Movie", "Movie")
+                    b.HasOne("CinemaApp.Domain.Entities.Movie", "Movie")
                         .WithMany("Ratings")
                         .HasForeignKey("MovieId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("CinemaApp.Models.Entities.User", "User")
+                    b.HasOne("CinemaApp.Domain.Entities.User", "User")
                         .WithMany("Ratings")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -307,15 +349,15 @@ namespace CinemaApp.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("CinemaApp.Models.Entities.Reservation", b =>
+            modelBuilder.Entity("CinemaApp.Domain.Entities.Reservation", b =>
                 {
-                    b.HasOne("CinemaApp.Models.Entities.MovieScreening", "MovieScreening")
+                    b.HasOne("CinemaApp.Domain.Entities.MovieScreening", "MovieScreening")
                         .WithMany("Reservations")
                         .HasForeignKey("MovieScreeningId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("CinemaApp.Models.Entities.User", "User")
+                    b.HasOne("CinemaApp.Domain.Entities.User", "User")
                         .WithMany("Reservations")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.SetNull);
@@ -325,9 +367,9 @@ namespace CinemaApp.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("CinemaApp.Models.Entities.ReservationSeat", b =>
+            modelBuilder.Entity("CinemaApp.Domain.Entities.ReservationSeat", b =>
                 {
-                    b.HasOne("CinemaApp.Models.Entities.Reservation", "Reservation")
+                    b.HasOne("CinemaApp.Domain.Entities.Reservation", "Reservation")
                         .WithMany("Seats")
                         .HasForeignKey("ReservationId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -336,29 +378,29 @@ namespace CinemaApp.Migrations
                     b.Navigation("Reservation");
                 });
 
-            modelBuilder.Entity("CinemaApp.Models.Entities.Genre", b =>
+            modelBuilder.Entity("CinemaApp.Domain.Entities.Genre", b =>
                 {
                     b.Navigation("Movies");
                 });
 
-            modelBuilder.Entity("CinemaApp.Models.Entities.Movie", b =>
+            modelBuilder.Entity("CinemaApp.Domain.Entities.Movie", b =>
                 {
                     b.Navigation("Ratings");
 
                     b.Navigation("Screenings");
                 });
 
-            modelBuilder.Entity("CinemaApp.Models.Entities.MovieScreening", b =>
+            modelBuilder.Entity("CinemaApp.Domain.Entities.MovieScreening", b =>
                 {
                     b.Navigation("Reservations");
                 });
 
-            modelBuilder.Entity("CinemaApp.Models.Entities.Reservation", b =>
+            modelBuilder.Entity("CinemaApp.Domain.Entities.Reservation", b =>
                 {
                     b.Navigation("Seats");
                 });
 
-            modelBuilder.Entity("CinemaApp.Models.Entities.User", b =>
+            modelBuilder.Entity("CinemaApp.Domain.Entities.User", b =>
                 {
                     b.Navigation("Ratings");
 
