@@ -28,7 +28,6 @@ artifacts/
 *.snupkg
 
 # Environment
-.env
 
 # Visual Studio
 .vs/
@@ -75,7 +74,6 @@ pnpm-lock.yaml
 
 # IDE
 .idea/
-.vscode/
 
 # OS generated files
 .DS_Store
@@ -96,3 +94,4 @@ docker-compose.override.yml
 ####################################
 
 coverage/
+config.bat
